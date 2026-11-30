@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prop Firm Payout Data Story (Work Sample)</title>
+<meta name="description" content="7 in 100 prop traders get paid. At Vest, 26 do. The data behind both.">
+<style>html,body{margin:0;background:#07060f}</style>
+</head>
+<body>
+<script>
+const RAW={"funnel": [{"stage": "Bought a challenge", "per_100": "100"}, {"stage": "Passed the challenge", "per_100": "14"}, {"stage": "Got a payout", "per_100": "7"}], "rates": [{"who": "FPFX Tech data (10 firms)", "base": "Of all traders", "rate": "7", "period": "Reported September 2024"}, {"who": "Topstep", "base": "Of funded traders", "rate": "33.3", "period": "2025"}, {"who": "Vest", "base": "Of all traders (company figure)", "rate": "26", "period": "To late September 2026"}], "passrates": [{"firm": "Topstep", "per_attempt": "16.8", "per_person": "51.8", "period": "2025"}, {"firm": "Tradeify", "per_attempt": "17.2", "per_person": "40.3", "period": "Aug 2025 to Jul 2026"}], "q1firms": [{"firm": "FundedNext (CFDs)", "usd_m": "42.7"}, {"firm": "MyFundedFutures", "usd_m": "38.5"}], "industry": [{"metric": "q1_2026_tracked_payouts_usd_m", "value": "115.1"}, {"metric": "q1_2026_payout_events", "value": "61682"}, {"metric": "q1_2026_avg_payout_usd", "value": "1865"}, {"metric": "q4_2025_avg_payout_usd", "value": "2020"}, {"metric": "firms_closed_low", "value": "80"}, {"metric": "firms_closed_high", "value": "100"}, {"metric": "avg_payout_pct_of_account", "value": "4"}, {"metric": "avg_spend_per_account_usd", "value": "800"}], "disclosure": [{"metric": "firms_read", "value": "51"}, {"metric": "publish_pass_rate", "value": "9"}, {"metric": "publish_payout_rate", "value": "4"}]};
+const calcs = {}, draws = {};
+window.d3 = {
+  format: (spec) => { const n = +((/\.(\d+)f/.exec(spec) || [0, 0])[1]); return (v) => Number(v).toLocaleString('en-US', {minimumFractionDigits: n, maximumFractionDigits: n}); },
+  sum: (a, f) => a.reduce((t, d) => t + (+f(d) || 0), 0),
+  max: (a, f) => a.reduce((t, d) => Math.max(t, +f(d)), -Infinity),
+  pointer: (ev, el) => { const r = el.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; },
+  shuffle: (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+};
+const runDraw = (n) => { const d = draws[n]; if (!d) return; document.querySelectorAll("[data-draw='" + n + "']").forEach((el) => {
+  if (typeof d.f === 'function') { d.f(el); return; }
+  if (!d.made.has(el)) { el.replaceChildren(); d.made.set(el, d.f.mount(el)); }
+  d.f.update(el, d.made.get(el));
+}); };
+window.dash = {
+  data(id) { if (calcs[id]) { const c = calcs[id]; return {status: 'ok', data: c.fn(...c.inputs.map((i) => RAW[i]))}; } return {status: 'ok', data: RAW[id] || []}; },
+  calc(id, o) { calcs[id] = o; },
+  draw(n, f) { if (f) { draws[n] = {f, made: new Map()}; return; } runDraw(n); }
+};
+window.addEventListener('DOMContentLoaded', () => Object.keys(draws).forEach(runDraw));
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+.pp{--bg:#07060f;--card:#12111b;--raise:#1b1a27;--hair:rgba(205,210,238,.10);--ink:#f5f5f7;--soft:rgba(214,220,255,.66);--dim:#8f90a0;--accent:#8ad8ff;--gain:#4ade9a;--loss:#ff6b63;--ctx:#34334a;
+  --sans:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Geist Mono',ui-monospace,Menlo,monospace;
+  color-scheme:dark;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:500;font-size:16px;line-height:1.5;letter-spacing:-.01em;
+  background-image:radial-gradient(120% 40% at 50% 0%,rgba(90,120,255,.20),transparent 60%);background-repeat:no-repeat;padding:0 14px 48px}
+.pp-in{max-width:620px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.pp a{color:inherit}
+.pp-hero{padding:28px 6px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.pp-art{width:min(190px,48vw);aspect-ratio:1;margin:-10px auto -22px;pointer-events:none}
+.pp-art img{display:block;width:100%;height:100%;mix-blend-mode:screen}
+@media (prefers-reduced-motion:no-preference){.pp-art img{animation:pp-bob 7s ease-in-out infinite}}
+@keyframes pp-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-10px) rotate(-3deg)}}
+.pp-kick{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0}
+.pp-h1{font-weight:500;font-size:clamp(38px,10vw,62px);line-height:.98;letter-spacing:-.055em;margin:0;text-wrap:balance}
+.pp-lede{margin:0;font-size:19px;color:var(--soft);max-width:30ch;letter-spacing:-.02em}
+.pp-lede b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.pp-explain{margin:0;font-size:14px;color:var(--dim);max-width:44ch}
+.pp-author{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--hair);border-radius:18px;padding:12px 14px;text-decoration:none}
+.pp-author img{width:44px;height:44px;border-radius:50%;flex:0 0 auto}
+.pp-author div{display:flex;flex-direction:column;gap:1px;min-width:0}
+.pp-author b{font-weight:600;font-size:15px}
+.pp-author span{font-size:13px;color:var(--dim)}
+.pp-card{background:var(--card);border:1px solid var(--hair);border-radius:24px;padding:26px 22px;display:flex;flex-direction:column;gap:16px}
+.pp-lab{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0}
+.pp-h2{font-weight:500;font-size:28px;line-height:1.1;letter-spacing:-.03em;margin:-8px 0 0;text-wrap:balance}
+.pp-card p{margin:0;color:var(--dim);font-size:15.5px;max-width:48ch}
+.pp-card p b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.pp-ui{background:var(--bg);border:1px solid var(--hair);border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.pp-chart{position:relative;min-height:90px}
+.pp-src{font-size:12px;color:var(--dim);margin:0;font-family:var(--sans)}
+.pp-card p.pp-src{font-size:12px}
+.pp-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--dim)}
+.pp-legend span{display:inline-flex;align-items:center;gap:7px}
+.pp-sw{display:inline-block;width:10px;height:10px;border-radius:3px}
+.pp-sw.g{background:var(--gain)}.pp-sw.a{background:var(--accent)}.pp-sw.c{background:var(--ctx)}.pp-sw.o{background:transparent;border:2px solid var(--accent)}
+.pp-waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:320px}
+.pp-cell{aspect-ratio:1;border-radius:5px;background:var(--ctx);transition:background .6s ease,box-shadow .6s ease,opacity .6s ease}
+.pp-cell.all{background:#77769a}
+.pp-cell.c{background:var(--ctx);opacity:.7}
+.pp-cell.a{background:var(--accent);opacity:.75}
+.pp-cell.g{background:var(--gain);box-shadow:0 0 12px rgba(74,222,154,.35)}
+.pp-cap{display:flex;align-items:baseline;gap:6px;margin-bottom:12px;color:var(--soft);font-size:16px}
+.pp-cap b{font-weight:500;font-size:44px;line-height:1;letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums;transition:color .4s}
+.pp-cap b.a{color:var(--accent)}.pp-cap b.g{color:var(--gain)}
+.pp-stages{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pp-stages button{min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--hair);background:var(--raise);color:var(--soft);font:500 13px var(--sans);cursor:pointer}
+.pp-stages button[aria-pressed='true']{background:var(--ink);color:#0b0a14;border-color:var(--ink)}
+.pp-stick{position:sticky;top:8px;z-index:2;background:var(--card);padding:4px 0 10px}
+.pp-step{min-height:clamp(96px,20vh,170px);display:flex;align-items:center;opacity:.3;transition:opacity .4s}
+.pp-step.on{opacity:1}
+.pp-card .pp-step p{font-size:19px;line-height:1.4;color:var(--soft)}
+.pp-waffle{max-width:240px}
+button.pp-cell{border:0;padding:0;cursor:default;font:inherit}
+button.pp-cell.pick{cursor:pointer}
+button.pp-cell.me{outline:2px solid var(--ink);outline-offset:2px}
+.pp-cap{flex-wrap:wrap;min-height:62px;margin-bottom:10px}
+.pp-stick .pp-stages{flex-wrap:nowrap;gap:5px;margin-top:12px}
+.pp-stick .pp-stages button{min-height:34px;padding:0 8px;font-size:12px;white-space:nowrap;flex:1 1 auto}
+.pp-stick .pp-ui{gap:10px;padding:14px}
+@media print{.pp-stick{position:static}.pp-step{min-height:0;opacity:1}}
+.pp-waffle{margin:0 auto}
+.pp-chart{container-type:inline-size}
+@container (min-width:430px){.pp-waffle{max-width:none;grid-template-columns:repeat(20,1fr)}}
+.pp-run{position:relative;--sh:min(84vh,620px);--seg:85vh;height:calc(var(--sh) + var(--seg) * 5.6)}
+.pp-mark{position:absolute;left:0;width:1px;height:1px;top:calc(var(--seg) * (var(--i) + .12))}
+.pp-mark:nth-child(1){--i:0}.pp-mark:nth-child(2){--i:1}.pp-mark:nth-child(3){--i:2}.pp-mark:nth-child(4){--i:3}.pp-mark:nth-child(5){--i:4}.pp-mark:nth-child(6){--i:5}
+.pp-pin{position:sticky;top:8px;height:var(--sh)}
+.pp-pin .pp-ui{height:100%;box-sizing:border-box;padding:14px;gap:10px;overflow:hidden}
+.pp-pin .pp-chart{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;container-type:normal}
+.pp-pin .pp-cap{min-height:0;margin:0}
+.pp-pin .pp-cap b{font-size:38px}
+.pp-scene{flex:1 1 0;min-height:0;position:relative;container-type:size;perspective:900px;display:grid;place-items:center;overflow:hidden;border-radius:12px;-webkit-mask-image:radial-gradient(130% 110% at 50% 50%,#000 55%,transparent 100%);mask-image:radial-gradient(130% 110% at 50% 50%,#000 55%,transparent 100%)}
+.pp-plane{--lift:min(4.5cqw,4.5cqh);width:min(60cqw,60cqh);display:grid;grid-template-columns:repeat(10,1fr);gap:min(.9cqw,.9cqh);transform-style:preserve-3d;will-change:transform}
+.pp-plane .pp-cell{position:relative;opacity:1;border-radius:18%;transform-style:preserve-3d;transition:background .6s ease,box-shadow .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.pp-plane .pp-cell::after{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.pp-plane .pp-cell.dim{background:#3f3e58}
+.pp-plane .pp-cell.one{background:var(--ink);box-shadow:0 0 18px rgba(245,245,247,.55)}
+.pp-plane .pp-cell.c{background:#262538}
+.pp-plane .pp-cell.a{background:#6fb7dc;color:var(--accent);transform:translateZ(var(--lift))}
+.pp-plane .pp-cell.g{color:var(--gain);transform:translateZ(calc(var(--lift) * 2))}
+.pp-plane .pp-cell.a::after{opacity:.2;transform:translateZ(calc(var(--lift) * -1))}
+.pp-plane .pp-cell.g::after{opacity:.25;transform:translateZ(calc(var(--lift) * -2))}
+.pp-plane .pp-cell.pick{transform:none}
+.pp-plane .pp-cell.pick::after{opacity:0}
+.pp-rail{display:flex;gap:5px}
+.pp-rail button{flex:1;height:22px;padding:0;border:0;background:none;cursor:pointer;position:relative}
+.pp-rail button::before{content:'';position:absolute;left:0;right:0;top:9px;height:4px;border-radius:4px;background:var(--raise);transition:background .3s}
+.pp-rail button.done::before{background:#5d5c7c}
+.pp-rail button[aria-current='true']::before{background:var(--ink)}
+.pp-chaps{display:grid;min-height:128px;align-content:start}
+.pp-chap{grid-area:1/1;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease}
+.pp-chap.on{opacity:1;transform:none}
+.pp-chap small{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--dim)}
+.pp-card .pp-chap p{font-size:17px;line-height:1.4;color:var(--soft);max-width:none}
+@media print{.pp-run{height:auto}.pp-pin{position:static;height:auto}.pp-scene{height:300px;flex:none}.pp-chaps{display:block}.pp-chap{opacity:1;transform:none;margin-bottom:10px}}
+.pp-h1 b{font-weight:500;font-variant-numeric:tabular-nums}
+.pp-h1 b.v{color:var(--gain)}
+.pp-herochart{width:100%;text-align:left}
+.pp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#payout-size{container-type:inline-size}
+@container (max-width:470px){.pp .pp-tiles{grid-template-columns:1fr}.pp .pp-tiles div{flex-direction:row;align-items:center;gap:14px}.pp .pp-tiles div b{flex:0 0 96px}}
+.pp-tiles div{background:var(--bg);border:1px solid var(--hair);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.pp-tiles b{font-weight:500;font-size:28px;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.pp-tiles small{font-size:12px;color:var(--dim);line-height:1.35}
+.pp-rows{display:flex;flex-direction:column;gap:14px}
+.pp-row{display:flex;flex-direction:column;gap:6px}
+.pp-rh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.pp-rh span{font-size:14px;color:var(--ink)}
+.pp-rh small{display:block;font-size:12px;color:var(--dim);margin-top:1px}
+.pp-rh b{font-family:var(--mono);font-weight:500;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pp-track{height:10px;border-radius:999px;background:var(--raise);overflow:hidden}
+.pp-fill{height:100%;border-radius:999px;background:var(--ctx);width:0;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.pp-fill.hi{background:linear-gradient(90deg,rgba(138,216,255,.55),var(--accent));box-shadow:0 0 14px rgba(138,216,255,.35)}
+.pp-db{display:flex;flex-direction:column;gap:18px}
+.pp-dbrow span.n{font-size:14px;color:var(--ink)}
+.pp-dbt{position:relative;height:40px;margin:0 10px}
+.pp-dbt .ln{position:absolute;top:27px;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(138,216,255,.35),var(--accent))}
+.pp-dbt .base{position:absolute;left:0;right:0;top:28px;height:1px;background:var(--hair)}
+.pp-dbt .dot{position:absolute;top:21px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%}
+.pp-dbt .dot.o{border:3px solid var(--accent);background:var(--bg)}
+.pp-dbt .dot.f{background:var(--accent);box-shadow:0 0 12px rgba(138,216,255,.55)}
+.pp-dbt .val{position:absolute;top:0;transform:translateX(-50%);font-family:var(--mono);font-size:12.5px;color:var(--ink);white-space:nowrap}
+.pp-axis{position:relative;height:16px;margin:0 10px;font-family:var(--mono);font-size:11px;color:var(--dim)}
+.pp-axis span{position:absolute;transform:translateX(-50%)}
+.pp-dots{display:flex;flex-wrap:wrap;gap:7px}
+.pp-dot{width:14px;height:14px;border-radius:50%;background:var(--ctx)}
+.pp-dot.on{background:var(--accent);box-shadow:0 0 12px rgba(138,216,255,.6)}
+.pp-big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pp-big b{font-weight:500;font-size:clamp(48px,13vw,72px);line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.pp-big span{color:var(--dim);font-size:18px}
+.pp-cart{margin:-10px -6px -6px;pointer-events:none}
+.pp-cart img{display:block;width:100%;height:auto;mix-blend-mode:screen}
+.pp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.pp-list li{background:var(--bg);border:1px solid var(--hair);border-radius:16px;padding:13px 15px;font-size:14.5px;color:var(--soft);display:grid;grid-template-columns:24px 1fr;gap:8px}
+.pp-list li b{font-family:var(--mono);font-weight:500;color:var(--accent)}
+.pp-close{padding:30px 6px 8px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+.pp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 24px;border-radius:14px;background:var(--ink);color:#0b0a14;font-weight:600;font-size:16px;text-decoration:none}
+.pp a.pp-btn{color:#0b0a14}
+.pp-note{font-size:12.5px;color:var(--dim);margin:0;max-width:40ch}
+.pp details{border-top:1px solid var(--hair);padding:16px 6px 0}
+.pp summary{cursor:pointer;font-size:12.5px;color:var(--dim)}
+.pp details ul{margin:10px 0 0;padding-left:1.1em;font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:5px}
+.pp-tip{position:absolute;pointer-events:none;background:#1f1e2c;border:1px solid var(--hair);box-shadow:0 8px 24px rgba(0,0,0,.5);border-radius:10px;padding:7px 10px;font-size:12px;line-height:1.4;color:var(--ink);white-space:nowrap;z-index:3}
+.pp-tip small{display:block;color:var(--dim)}
+.pp-err{font-size:13px;color:var(--dim);margin:0}
+.pp-draft{margin:14px 0 0;padding:9px 12px;border:1px dashed var(--hair);border-radius:12px;font-size:12px;color:var(--dim);text-align:center}
+</style>
+
+<div class='pp'>
+<div class='pp-in'>
+  <p class='pp-draft' id='draft'>Work sample by Albert Liu. Independent analysis, not an official Vest page.</p>
+  <header class='pp-hero' id='top'>
+    <div class='pp-art'><img src='cubes.webp' alt=''></div>
+    <p class='pp-kick'>Prop firm data</p>
+    <h1 class='pp-h1'><b class='dash-skeleton' data-draw='paidN' data-source='funnel' data-field='per_100' data-where='stage=Got a payout'>—</b> in 100 prop traders get paid. At Vest, <b class='dash-skeleton v' data-draw='vestRate' data-source='rates' data-field='rate' data-where='who=Vest'>—</b> do.</h1>
+    <p class='pp-lede'>Most prop firms never tell you how many of their traders get paid. Vest does. Here is the data on both.</p>
+    <div class='pp-ui pp-herochart'><div class='pp-chart' id='hero-chart' data-draw='heroBars' data-source='rates'></div></div>
+    <p class='pp-explain'>If you're new to this, a prop firm sells you a trading challenge. Pass it and you trade the firm's account and keep a share of the profit. Most of the data here comes from forex and futures firms.</p>
+  </header>
+
+
+  <section class='pp-card' id='funnel'>
+    <p class='pp-lab'>The funnel</p>
+    <h2 class='pp-h2'>Follow 100 traders at a typical firm</h2>
+    <div class='pp-run' id='story'>
+      <i class='pp-mark'></i><i class='pp-mark'></i><i class='pp-mark'></i><i class='pp-mark'></i><i class='pp-mark'></i><i class='pp-mark'></i>
+      <div class='pp-pin'>
+        <div class='pp-ui'>
+          <div class='pp-chart' id='waffle-chart' data-draw='waffle' data-source='funnel rates'></div>
+          <div class='pp-chaps'>
+            <div class='pp-chap on'><small>01 / 06</small><p><b>Start with 1 trader.</b> They pay a fee to take a challenge, hoping to pass it and trade the firm's account.</p></div>
+            <div class='pp-chap'><small>02 / 06</small><p><b>Now zoom out to 100 of them.</b> Every square is a trader who bought a challenge. The numbers come from 300,000 accounts at 10 firms, reported in 2024.</p></div>
+            <div class='pp-chap'><small>03 / 06</small><p><b class='dash-skeleton' data-draw='passN' data-source='funnel' data-field='per_100' data-where='stage=Passed the challenge'>—</b> <b>pass.</b> Everyone else fails the challenge and has nothing to show for the fee.</p></div>
+            <div class='pp-chap'><small>04 / 06</small><p><b class='dash-skeleton' data-draw='paidN' data-source='funnel' data-field='per_100' data-where='stage=Got a payout'>—</b> <b>get paid.</b> So about half of the traders who pass still never see a payout.</p></div>
+            <div class='pp-chap'><small>05 / 06</small><p><b>Now pick a seat.</b> Tap any square and the page deals all 100 seats at random, using the same rates. It's only a draw, so it can't tell you how you'd actually do.</p></div>
+            <div class='pp-chap'><small>06 / 06</small><p><b>At Vest,</b> <b class='dash-skeleton' data-draw='vestRate' data-source='rates' data-field='rate' data-where='who=Vest'>—</b> <b>in 100 have been paid.</b> That's Vest's own figure, counted across all of its traders up to late September 2026.</p></div>
+          </div>
+          <div class='pp-legend'>
+            <span><i class='pp-sw g'></i>Paid</span>
+            <span><i class='pp-sw a'></i>Passed, unpaid</span>
+            <span><i class='pp-sw c'></i>Failed or unpaid</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class='pp-src'>FPFX Tech data, reported by Finance Magnates in September 2024. The source reports payouts per account and passes per trader. This page treats both as traders.</p>
+  </section>
+
+  <section class='pp-card' id='disclosure'>
+    <div class='pp-cart'><img src='boxes.webp' alt=''></div>
+    <p class='pp-lab'>Disclosure</p>
+    <h2 class='pp-h2'>Almost no firm publishes a payout rate. Vest does.</h2>
+    <p>A tracker went through the websites of <b class='dash-skeleton' data-draw='firmsRead' data-source='disclosure' data-field='value' data-where='metric=firms_read'>—</b> prop firms, and only <b class='dash-skeleton' data-draw='firmsPayout' data-source='disclosure' data-field='value' data-where='metric=publish_payout_rate'>—</b> of them said how many of their traders got paid.</p>
+    <div class='pp-ui'>
+      <div class='pp-chart' id='disclosure-chart' data-draw='dots' data-source='disclosure'></div>
+      <div class='pp-legend'>
+        <span><i class='pp-sw a'></i>Publishes a payout rate</span>
+        <span><i class='pp-sw c'></i>Doesn't</span>
+      </div>
+    </div>
+    <p>Vest says <b class='dash-skeleton' data-draw='vestRate' data-source='rates' data-field='rate' data-where='who=Vest'>—</b>% of its traders had been paid by late September 2026. Here's how that looks next to the other published figures.</p>
+    <div class='pp-ui'>
+      <div class='pp-chart' id='rates-chart' data-draw='rates' data-source='rates'></div>
+    </div>
+    <p class='pp-src'>Each figure counts a different base, so compare with care. Topstep counts funded traders only. Vest's is the company's own figure, and Vest also sells Instant accounts with no challenge. TradingLookup tracker, read November 10, 2026.</p>
+  </section>
+
+  <section class='pp-card' id='vest-rules'>
+    <p class='pp-lab'>Why Vest</p>
+    <h2 class='pp-h2'>Few rules that can close your account</h2>
+    <p>Every rule a firm adds is one more way to lose a funded account, and Vest keeps the list short.</p>
+    <ul class='pp-list'>
+      <li><b>+</b><span>There's a max drawdown and no daily loss limit.</span></li>
+      <li><b>+</b><span>There's no consistency rule, so your best day counts in full.</span></li>
+      <li><b>+</b><span>There's no minimum to claim, and claims are processed within a day.</span></li>
+      <li><b>+</b><span>You trade crypto, stocks, indices, gold and FX from one USDC account.</span></li>
+    </ul>
+    <p class='pp-src'>From Vest's Get Funded page and docs, checked November 26, 2026.</p>
+  </section>
+
+  <section class='pp-card' id='denominator'>
+    <p class='pp-lab'>The fine print</p>
+    <h2 class='pp-h2'>Read what a pass rate counts</h2>
+    <p>Topstep says <b class='dash-skeleton' data-draw='tsAttempt' data-source='passrates' data-field='per_attempt' data-where='firm=Topstep'>—</b>% of its challenges were passed in 2025, and <b class='dash-skeleton' data-draw='tsPerson' data-source='passrates' data-field='per_person' data-where='firm=Topstep'>—</b>% of its traders passed at least one. Both numbers are true, because most traders buy several attempts.</p>
+    <div class='pp-ui'>
+      <div class='pp-legend'>
+        <span><i class='pp-sw o'></i>Per challenge</span>
+        <span><i class='pp-sw a'></i>Per trader</span>
+      </div>
+      <div class='pp-chart' id='passrate-chart' data-draw='dumbbell' data-source='passrates'></div>
+    </div>
+    <p class='pp-src'>Figures each firm publishes. Topstep for 2025, Tradeify for August 2025 to July 2026.</p>
+  </section>
+
+  <section class='pp-card' id='track-record'>
+    <div class='pp-cart'><img src='pillars.webp' alt=''></div>
+    <p class='pp-lab'>Track record</p>
+    <h2 class='pp-h2'>Pick a firm that has kept paying</h2>
+    <div class='pp-big'><b class='dash-skeleton' data-draw='closedLow' data-source='industry' data-field='value' data-where='metric=firms_closed_low'>—</b><span>to</span><b class='dash-skeleton' data-draw='closedHigh' data-source='industry' data-field='value' data-where='metric=firms_closed_high'>—</b></div>
+    <p>That's how many prop firms FM Intelligence estimates stopped operating between January 2024 and Q1 2026, and some of them closed with payouts still owed.</p>
+    <p>Vest's funded program only launched this year, so its own record is still short. It raised <b>$13 million</b> in October 2026 from backers including Portal Ventures, Coinbase Ventures and Amber Group.</p>
+    <p>Payouts are also concentrated in a few big firms. 2 of them made <b class='dash-skeleton' data-draw='twoShare' data-source='twoShare'>—</b>% of the $<b class='dash-skeleton' data-draw='q1total' data-source='industry' data-field='value' data-where='metric=q1_2026_tracked_payouts_usd_m'>—</b>M tracked in Q1 2026.</p>
+    <div class='pp-ui'>
+      <div class='pp-chart' id='concentration-chart' data-draw='conc' data-source='q1split'></div>
+    </div>
+    <p class='pp-src'>FM Intelligence, Finance Magnates, April 2026. Onchain payouts can include affiliate and vendor payments, so treat them as an upper bound. Funding details are from Vest's press release of October 7, 2026.</p>
+  </section>
+
+  <section class='pp-card' id='payout-size'>
+    <p class='pp-lab'>The payout</p>
+    <h2 class='pp-h2'>Industry payouts are small</h2>
+    <div class='pp-tiles'>
+      <div><b>$<span class='dash-skeleton' data-draw='avgSpend' data-source='industry' data-field='value' data-where='metric=avg_spend_per_account_usd'>—</span></b><small>Average spent on challenges per account, usually across 3 attempts</small></div>
+      <div><b><span class='dash-skeleton' data-draw='avgPct' data-source='industry' data-field='value' data-where='metric=avg_payout_pct_of_account'>—</span>%</b><small>Average payout, as a share of the account size</small></div>
+      <div><b>$<span class='dash-skeleton' data-draw='q1avg' data-source='industry' data-field='value' data-where='metric=q1_2026_avg_payout_usd'>—</span></b><small>Average onchain payout at the 10 largest firms, Q1 2026</small></div>
+    </div>
+    <p class='pp-src'>FPFX Tech data and FM Intelligence, both reported by Finance Magnates.</p>
+  </section>
+
+  <section class='pp-card' id='checklist'>
+    <p class='pp-lab'>Before you buy</p>
+    <h2 class='pp-h2'>4 questions to ask any prop firm</h2>
+    <ul class='pp-list'>
+      <li><b>1</b><span>What does your payout rate count: attempts, traders or funded traders?</span></li>
+      <li><b>2</b><span>What is the average payout, not the biggest?</span></li>
+      <li><b>3</b><span>How long have you been paying, and did your rules change recently?</span></li>
+      <li><b>4</b><span>Which rules close an account? Read those before the profit split.</span></li>
+    </ul>
+  </section>
+
+  <section class='pp-close' id='next'>
+    <div class='pp-art'><img src='lift.webp' alt=''></div>
+    <p class='pp-note'>Nothing here is financial advice.</p>
+    <a class='pp-btn' href='https://next.vestmarkets.com/'>Get funded on Vest</a>
+  </section>
+
+  <details>
+    <summary>Sources</summary>
+    <ul>
+      <li><a href='https://www.tradingview.com/news/financemagnates:3a251e333094b:0-exclusive-only-7-of-300-000-prop-trading-accounts-achieved-payouts/'>Finance Magnates: Only 7% of 300,000 prop trading accounts achieved payouts (FPFX Tech data)</a></li>
+      <li><a href='https://www.financemagnates.com/forex/analysis/prop-firm-crypto-payouts-doubled-to-115-million-in-q1-2026-but-growth-has-stalled-since-december/'>Finance Magnates: Prop firm crypto payouts doubled to $115 million in Q1 2026</a></li>
+      <li><a href='https://www.topstep.com/topsteptv-213k-subscribers-extravaganza'>Topstep: 2025 performance disclosure in its site footer</a></li>
+      <li><a href='https://www.rswebsols.com/?p=142805'>2026 Prop Firm Transparency Report (Tradeify figures)</a></li>
+      <li><a href='https://tradinglookup.com/prop-firms/pass-and-payout-rates/'>TradingLookup: prop firm pass and payout rates, in the firms' own words</a></li>
+      <li><a href='https://www.theblock.co/press-releases/vest-raises-13m-to-build-a-prop-trading-firm-that-doesnt-bet-against-its-traders-417982'>Vest press release, October 7, 2026</a></li>
+    </ul>
+  </details>
+</div>
+</div>
+
+<script>
+dash.calc('q1split', {
+  inputs: ['q1firms', 'industry'],
+  title: 'Q1 2026 tracked payouts by firm group',
+  description: 'The 2 largest firms, and the other 8 of the top 10 as the tracked total minus those 2.',
+  fn: (firms, industry) => {
+    const t = industry.find((d) => d.metric === 'q1_2026_tracked_payouts_usd_m');
+    if (!t || !firms.length) return [];
+    const rows = firms.map((d) => ({group: d.firm, usd_m: +d.usd_m}));
+    const two = d3.sum(rows, (d) => d.usd_m);
+    rows.push({group: '8 other top-10 firms', usd_m: Math.round((+t.value - two) * 10) / 10});
+    return rows;
+  }
+});
+dash.calc('twoShare', {
+  inputs: ['q1firms', 'industry'],
+  title: 'Share paid by the 2 largest firms',
+  description: 'The 2 largest firms’ tracked payouts as a percent of the top-10 total.',
+  fn: (firms, industry) => {
+    const t = industry.find((d) => d.metric === 'q1_2026_tracked_payouts_usd_m');
+    if (!t || !firms.length) return null;
+    return Math.round(d3.sum(firms, (d) => +d.usd_m) / +t.value * 1000) / 10;
+  }
+});
+</script>
+
+<script>
+window.pp = window.pp || {};
+pp.f = (v, d) => d3.format(',.' + (d || 0) + 'f')(v);
+pp.calm = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
+pp.word = (name, id, match, field, digits) => {
+  dash.draw(name, (el) => {
+    const r = dash.data(id);
+    if (r.status === 'loading') { el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    if (r.status !== 'ok') { el.textContent = '—'; return; }
+    if (!match) { el.textContent = r.data == null ? '—' : pp.f(+r.data, digits); return; }
+    const row = r.data.find(match);
+    el.textContent = row ? pp.f(+row[field], digits) : '—';
+  });
+};
+pp.tip = (el) => {
+  let t = el.querySelector('.pp-tip');
+  if (!t) { t = document.createElement('div'); t.className = 'pp-tip'; t.hidden = true; el.appendChild(t); }
+  return {
+    show(ev, a, b) {
+      t.replaceChildren(document.createTextNode(a));
+      if (b) { const s = document.createElement('small'); s.textContent = b; t.appendChild(s); }
+      t.hidden = false;
+      const [x, y] = d3.pointer(ev, el);
+      const w = t.offsetWidth;
+      t.style.left = Math.max(0, Math.min(el.clientWidth - w, x - w / 2)) + 'px';
+      t.style.top = Math.max(-8, y - t.offsetHeight - 12) + 'px';
+    },
+    hide() { t.hidden = true; }
+  };
+};
+pp.fail = (el) => { el.replaceChildren(); const p = document.createElement('p'); p.className = 'pp-err'; p.textContent = 'This chart could not load its data.'; el.appendChild(p); };
+pp.div = (cls, parent) => { const d = document.createElement('div'); if (cls) d.className = cls; if (parent) parent.appendChild(d); return d; };
+
+const isMetric = (m) => (d) => d.metric === m;
+pp.word('paidN', 'funnel', (d) => d.stage === 'Got a payout', 'per_100');
+pp.word('passN', 'funnel', (d) => d.stage === 'Passed the challenge', 'per_100');
+pp.word('avgPct', 'industry', isMetric('avg_payout_pct_of_account'), 'value');
+pp.word('avgSpend', 'industry', isMetric('avg_spend_per_account_usd'), 'value');
+pp.word('q1avg', 'industry', isMetric('q1_2026_avg_payout_usd'), 'value');
+pp.word('q4avg', 'industry', isMetric('q4_2025_avg_payout_usd'), 'value');
+pp.word('q1total', 'industry', isMetric('q1_2026_tracked_payouts_usd_m'), 'value', 1);
+pp.word('closedLow', 'industry', isMetric('firms_closed_low'), 'value');
+pp.word('closedHigh', 'industry', isMetric('firms_closed_high'), 'value');
+pp.word('tsAttempt', 'passrates', (d) => d.firm === 'Topstep', 'per_attempt', 1);
+pp.word('tsPerson', 'passrates', (d) => d.firm === 'Topstep', 'per_person', 1);
+pp.word('vestRate', 'rates', (d) => d.who === 'Vest', 'rate');
+pp.word('twoShare', 'twoShare', null, null, 1);
+pp.word('firmsRead', 'disclosure', isMetric('firms_read'), 'value');
+pp.word('firmsPayout', 'disclosure', isMetric('publish_payout_rate'), 'value');
+</script>
+
+<script>
+pp.stage = 0;
+pp.cam = [[18, 0, 4.2, 4, 4], [56, -38, 1.22, 4.5, 4.5], [58, -18, 1.65, 4.5, 1.6], [62, 14, 2.2, 3, 0.3], [0, 0, 1.45, 4.5, 4.5], [56, 32, 1.35, 4.5, 3.4]];
+dash.draw('waffle', {
+  mount(el) {
+    const made = {cells: null, plane: null, pick: null, deal: null, raf: 0};
+    made.run = el.closest('.pp-run');
+    made.pin = made.run.querySelector('.pp-pin');
+    made.chaps = [...made.run.querySelectorAll('.pp-chap')];
+    made.marks = [...made.run.querySelectorAll('.pp-mark')];
+    made.tick = () => {
+      made.raf = 0;
+      const last = pp.cam.length - 1;
+      const dist = made.run.offsetHeight - made.pin.offsetHeight;
+      const raw = made.pin.getBoundingClientRect().top - made.run.getBoundingClientRect().top;
+      const p = Math.max(0, Math.min(last, dist > 0 ? raw / dist * (last + .6) : 0));
+      const i = Math.min(last, Math.floor(p)), f = p - i;
+      const t = Math.max(0, Math.min(1, (f - .35) / .65)), m = t * t * (3 - 2 * t);
+      const a = pp.cam[i], b = pp.cam[Math.min(last, i + 1)];
+      const k = pp.calm ? pp.cam[4] : a.map((v, j) => v + (b[j] - v) * m);
+      if (made.plane) made.plane.style.transform = `rotateX(${k[0]}deg) rotateZ(${k[1]}deg) scale(${k[2]}) translate(${(4.5 - k[3]) * 10}%, ${(4.5 - k[4]) * 10}%)`;
+      const st = Math.min(last, f > .6 ? i + 1 : i);
+      if (st !== pp.stage) { pp.stage = st; dash.draw('waffle'); }
+    };
+    made.onScroll = () => { if (!made.raf) made.raf = requestAnimationFrame(made.tick); };
+    document.addEventListener('scroll', made.onScroll, {capture: true, passive: true});
+    window.addEventListener('resize', made.onScroll);
+    return made;
+  },
+  update(el, made) {
+    const r = dash.data('funnel'), v = dash.data('rates');
+    if (r.status === 'loading' || v.status === 'loading') return;
+    if (r.status !== 'ok' || v.status !== 'ok') { pp.fail(el); made.cells = null; made.plane = null; return; }
+    const get = (s) => +((r.data.find((d) => d.stage === s) || {}).per_100 || 0);
+    const total = get('Bought a challenge'), passed = get('Passed the challenge'), paid = get('Got a payout');
+    const vest = Math.round(+((v.data.find((d) => d.who === 'Vest') || {}).rate || 0));
+    const base = [];
+    [['g', paid], ['a', passed - paid], ['c', total - passed]].forEach(([k, n]) => { for (let j = 0; j < n; j++) base.push(k); });
+    const names = {g: ['Paid', 'You got a payout.', paid], a: ['Passed', 'You passed, and never got paid.', passed - paid], c: ['Failed', 'You failed the challenge.', total - passed]};
+    const caps = [[1, 'trader', ''], [total, 'bought a challenge', ''], [passed, 'passed it', 'a'], [paid, 'got paid', 'g'], null, [vest, 'in 100 paid at Vest', 'g']];
+    const one = 44;
+    const apply = () => {
+      const st = pp.stage;
+      made.cells.forEach((cell, i) => {
+        const k = base[i];
+        let cls;
+        if (st === 0) cls = i === one ? 'one' : 'dim';
+        else if (st === 1) cls = 'all';
+        else if (st === 2) cls = k === 'c' ? 'c' : 'a';
+        else if (st === 3) cls = k;
+        else if (st === 4) cls = made.pick == null ? 'all pick' : made.deal[i] + ' pick' + (i === made.pick ? ' me' : '');
+        else cls = i < vest ? 'g' : 'c';
+        cell.className = 'pp-cell ' + cls;
+      });
+      if (st !== 4) {
+        made.big.textContent = caps[st][0]; made.txt.textContent = ' ' + caps[st][1]; made.big.className = caps[st][2];
+      } else if (made.pick == null) {
+        made.big.textContent = '?'; made.big.className = ''; made.txt.textContent = ' Tap a square to take a seat.';
+      } else {
+        const n = names[made.deal[made.pick]];
+        made.big.textContent = n[0]; made.big.className = made.deal[made.pick] === 'c' ? '' : made.deal[made.pick];
+        made.txt.textContent = ` ${n[2]} in ${total} seats end this way. Tap another to deal again.`;
+      }
+      made.btns.forEach((b, i) => { b.setAttribute('aria-current', i === st ? 'true' : 'false'); b.classList.toggle('done', i < st); });
+      made.chaps.forEach((c, i) => c.classList.toggle('on', i === st));
+    };
+    if (!made.cells) {
+      el.replaceChildren();
+      const cap = pp.div('pp-cap', el);
+      made.big = document.createElement('b'); made.txt = document.createElement('span');
+      cap.append(made.big, made.txt);
+      const grid = pp.div('pp-plane', pp.div('pp-scene', el));
+      made.plane = grid;
+      grid.setAttribute('role', 'group');
+      grid.setAttribute('aria-label', `${paid} of ${total} traders got a payout, ${passed - paid} passed but were never paid, ${total - passed} failed the challenge. At Vest, ${vest} in 100 have been paid.`);
+      const tip = pp.tip(el);
+      made.cells = base.map((k, i) => {
+        const c = document.createElement('button');
+        c.type = 'button'; c.setAttribute('aria-label', 'Seat ' + (i + 1));
+        c.addEventListener('click', () => {
+          if (pp.stage !== 4) return;
+          made.pick = i; made.deal = d3.shuffle(base.slice()); tip.hide(); apply();
+        });
+        c.addEventListener('pointermove', (ev) => {
+          const st = pp.stage;
+          if (st === 4 && made.pick == null) return;
+          if (st < 2) tip.show(ev, `Bought a challenge: ${total} in 100`);
+          else if (st === 2) tip.show(ev, k === 'c' ? `Failed: ${total - passed} in 100` : `Passed the challenge: ${passed} in 100`);
+          else if (st === 5) tip.show(ev, i < vest ? `Paid at Vest: ${vest} in 100` : `No payout yet at Vest: ${100 - vest} in 100`);
+          else { const kk = st === 4 ? made.deal[i] : k; tip.show(ev, `${names[kk][0]}: ${names[kk][2]} in 100`); }
+        });
+        c.addEventListener('pointerleave', () => tip.hide());
+        grid.appendChild(c); return c;
+      });
+      const nav = pp.div('pp-rail', el);
+      made.btns = ['1 trader', `${total} bought`, `${passed} passed`, `${paid} paid`, 'Pick a seat', `Vest, ${vest} paid`].map((t, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('aria-label', t); b.title = t;
+        b.addEventListener('click', () => made.marks[i].scrollIntoView({behavior: pp.calm ? 'auto' : 'smooth', block: 'start'}));
+        nav.appendChild(b); return b;
+      });
+    }
+    apply();
+    made.tick();
+  },
+  unmount(el, made) {
+    if (!made) return;
+    document.removeEventListener('scroll', made.onScroll, {capture: true});
+    window.removeEventListener('resize', made.onScroll);
+    if (made.raf) cancelAnimationFrame(made.raf);
+  }
+});
+
+pp.bars = (el, rows, o) => {
+  const first = !el.dataset.done && !pp.calm;
+  el.replaceChildren();
+  const box = pp.div('pp-rows', el);
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', o.aria);
+  const tip = pp.tip(el);
+  const max = d3.max(rows, o.value) || 1;
+  rows.forEach((d) => {
+    const row = pp.div('pp-row', box);
+    const head = pp.div('pp-rh', row);
+    const l = document.createElement('span');
+    l.textContent = o.label(d);
+    if (o.sub) { const s = document.createElement('small'); s.textContent = o.sub(d); l.appendChild(s); }
+    const v = document.createElement('b');
+    v.textContent = o.fmt(o.value(d));
+    head.append(l, v);
+    const fill = pp.div('pp-fill' + (o.hi(d) ? ' hi' : ''), pp.div('pp-track', row));
+    const target = Math.max(1.5, o.value(d) / max * 100) + '%';
+    if (first) requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = target; }));
+    else { fill.style.transition = 'none'; fill.style.width = target; }
+    row.addEventListener('pointermove', (ev) => tip.show(ev, `${o.label(d)}: ${o.fmt(o.value(d))}`, o.sub ? o.sub(d) : ''));
+    row.addEventListener('pointerleave', () => tip.hide());
+  });
+  el.dataset.done = '1';
+};
+
+dash.draw('conc', (el) => {
+  const r = dash.data('q1split');
+  if (r.status === 'loading') return;
+  if (r.status !== 'ok' || !r.data || !r.data.length) { pp.fail(el); return; }
+  pp.bars(el, r.data, {
+    label: (d) => d.group, value: (d) => +d.usd_m, fmt: (v) => '$' + pp.f(v, 1) + 'M',
+    hi: (d) => !d.group.startsWith('8 other'),
+    aria: 'Q1 2026 tracked crypto payouts: ' + r.data.map((d) => `${d.group} $${d.usd_m}M`).join(', ')
+  });
+});
+
+dash.draw('rates', (el) => {
+  const r = dash.data('rates');
+  if (r.status === 'loading') return;
+  if (r.status !== 'ok') { pp.fail(el); return; }
+  const order = ['Vest', 'Topstep', 'FPFX Tech data (10 firms)'];
+  const rows = r.data.slice().sort((a, b) => order.indexOf(a.who) - order.indexOf(b.who));
+  pp.bars(el, rows, {
+    label: (d) => d.who, sub: (d) => `${d.base}. ${d.period}`, value: (d) => +d.rate,
+    fmt: (v) => pp.f(v, v % 1 ? 1 : 0) + '%', hi: (d) => d.who === 'Vest',
+    aria: 'Share of traders paid: ' + rows.map((d) => `${d.who} ${d.rate}% ${d.base.toLowerCase()}`).join(', ')
+  });
+});
+
+dash.draw('heroBars', (el) => {
+  const r = dash.data('rates');
+  if (r.status === 'loading') return;
+  if (r.status !== 'ok') { pp.fail(el); return; }
+  const rows = ['Vest', 'FPFX Tech data (10 firms)'].map((w) => r.data.find((d) => d.who === w)).filter(Boolean);
+  pp.bars(el, rows, {
+    label: (d) => d.who === 'Vest' ? 'Vest' : 'Industry data, 10 firms', sub: (d) => `${d.base}. ${d.period}`, value: (d) => +d.rate,
+    fmt: (v) => pp.f(v) + '%', hi: (d) => d.who === 'Vest',
+    aria: 'Share of all traders paid: ' + rows.map((d) => `${d.who} ${d.rate}%`).join(', ')
+  });
+});
+
+dash.draw('dumbbell', (el) => {
+  const r = dash.data('passrates');
+  if (r.status === 'loading') return;
+  if (r.status !== 'ok') { pp.fail(el); return; }
+  el.replaceChildren();
+  const box = pp.div('pp-db', el);
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', 'Pass rate per challenge versus per trader: ' + r.data.map((d) => `${d.firm} ${d.per_attempt}% per challenge, ${d.per_person}% per trader`).join('; '));
+  const tip = pp.tip(el);
+  const x = (v) => (v / 60 * 100) + '%';
+  r.data.forEach((d) => {
+    const row = pp.div('pp-dbrow', box);
+    const n = document.createElement('span'); n.className = 'n'; n.textContent = d.firm; row.appendChild(n);
+    const t = pp.div('pp-dbt', row);
+    pp.div('base', t);
+    const ln = pp.div('ln', t);
+    ln.style.left = x(+d.per_attempt); ln.style.width = ((+d.per_person - +d.per_attempt) / 60 * 100) + '%';
+    [['per_attempt', 'o', 'per challenge'], ['per_person', 'f', 'per trader']].forEach(([k, cls, lab]) => {
+      const dot = pp.div('dot ' + cls, t);
+      dot.style.left = x(+d[k]);
+      const v = pp.div('val', t);
+      v.style.left = x(+d[k]);
+      v.textContent = d[k] + '%';
+      dot.addEventListener('pointermove', (ev) => tip.show(ev, `${d.firm}: ${d[k]}% ${lab}`, d.period));
+      dot.addEventListener('pointerleave', () => tip.hide());
+    });
+  });
+  const ax = pp.div('pp-axis', box);
+  [0, 20, 40, 60].forEach((v) => { const s = document.createElement('span'); s.style.left = x(v); s.textContent = v + '%'; ax.appendChild(s); });
+});
+
+dash.draw('dots', (el) => {
+  const r = dash.data('disclosure');
+  if (r.status === 'loading') return;
+  if (r.status !== 'ok') { pp.fail(el); return; }
+  const get = (m) => +((r.data.find((d) => d.metric === m) || {}).value || 0);
+  const n = get('firms_read'), on = get('publish_payout_rate');
+  el.replaceChildren();
+  const box = pp.div('pp-dots', el);
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', `${on} of ${n} prop firms publish a payout rate.`);
+  const tip = pp.tip(el);
+  for (let i = 0; i < n; i++) {
+    const d = pp.div('pp-dot' + (i < on ? ' on' : ''), box);
+    d.addEventListener('pointermove', (ev) => tip.show(ev, i < on ? `Publishes a payout rate: ${on} of ${n}` : `No payout rate published: ${n - on} of ${n}`));
+    d.addEventListener('pointerleave', () => tip.hide());
+  }
+});
+</script>
+
+</body>
+</html>
